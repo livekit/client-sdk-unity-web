@@ -2,12 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "schedule": ["before 6am on the first day of the month"],
-  "enabledManagers": ["npm"],
-  "includePaths": ["Bridge~/package.json"],
+  "enabledManagers": ["npm", "github-actions"],
+  "includePaths": ["Bridge~/package.json", ".github/workflows/**"],
   "packageRules": [
     {
-      "description": "Only track livekit-client, which the WebGL bridge bundles into Runtime/Plugins/livekit-client.jspre",
-      "matchPackageNames": ["*", "!livekit-client"],
+      "description": "Only track livekit-client, which the WebGL bridge bundles into Runtime/Plugins/livekit-client.jspre, and the verwalter action",
+      "matchPackageNames": ["*", "!livekit-client", "!livekit/verwalter"],
       "enabled": false
     },
     {
@@ -16,6 +16,14 @@
       "rangeStrategy": "bump",
       "minimumReleaseAge": null,
       "schedule": ["at any time"]
+    },
+    {
+      "description": "verwalter is our own release tool: take each release weekly, without the quarantine",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["livekit/verwalter"],
+      "groupName": "verwalter",
+      "minimumReleaseAge": null,
+      "schedule": ["before 9am on monday"]
     }
   ]
 }
