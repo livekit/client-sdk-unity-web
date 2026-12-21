@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1
+
+### Patch Changes
+
+- Report UNITY_WEB as the client SDK in telemetry - [#97](https://github.com/livekit/client-sdk-unity-web/pull/97) ([@lukasIO](https://github.com/lukasIO))
+
 ## 3.0.0
 
 ### Major Changes
