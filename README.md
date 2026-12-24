@@ -63,6 +63,9 @@ You can then directly import the samples into the package manager.
 ## Usage : 
 Write your application in C#. See the [ExampleRoom](https://github.com/livekit/client-sdk-unity-web/tree/main/Samples~/ExampleRoom) sample.
 
+### Graphics APIs
+Video is supported on both WebGL 2 and WebGPU. The SDK detects the graphics API in use, no setup is needed.
+
 ### Debugging
 To display internal LiveKit logs, add LK DEBUG to define symbols
 
