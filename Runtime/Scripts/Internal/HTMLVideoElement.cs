@@ -2,7 +2,6 @@ using System;
 using AOT;
 using UnityEngine;
 using UnityEngine.Scripting;
-using Object = UnityEngine.Object;
 
 namespace LiveKit
 {
@@ -41,8 +40,7 @@ namespace LiveKit
                 if (el.VideoWidth == 0 || el.VideoHeight == 0)
                     Debug.LogError($"HTMLVideoElement.Resize - Wrong size: {el.VideoWidth}*{el.VideoHeight}");
 
-                el.SetupTexture();
-                el.VideoReceived?.Invoke(el.Texture);
+                el.FitSink();
             }
             catch (Exception e)
             {
@@ -53,33 +51,30 @@ namespace LiveKit
         public delegate void VideoReceivedDelegate(Texture2D tex);
         public event VideoReceivedDelegate VideoReceived;
 
-        public Texture2D Texture { get; private set; }
-        private readonly int m_TextureId;
+        public Texture2D Texture => m_Sink.Texture();
+        private readonly IVideoSink m_Sink;
 
         [Preserve]
         internal HTMLVideoElement(JSHandle handle) : base(handle)
         {
-            m_TextureId = JSNative.NewTexture();
-            SetupTexture();
-            JSNative.AttachVideo(NativeHandle, m_TextureId);
+            Action<Texture2D> received = tex => VideoReceived?.Invoke(tex);
+            m_Sink = JSNative.GetGraphicsContext() == GraphicsContext.WebGPU
+                ? (IVideoSink)new WebGPUVideoSink(NativeHandle, received)
+                : new WebGLVideoSink(NativeHandle, received);
+
+            FitSink();
             AddEventListener("resize", ResizeEvent);
         }
 
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
-            Object.Destroy(Texture);
-            JSNative.DestroyTexture(m_TextureId);
+            m_Sink.Dispose();
         }
 
-        void SetupTexture()
+        private void FitSink()
         {
-            if (Texture != null)
-                Object.Destroy(Texture);
-
-            var width = VideoWidth > 0 ? VideoWidth : 1;
-            var height = VideoHeight > 0 ? VideoHeight : 1;
-            Texture = Texture2D.CreateExternalTexture(width, height, TextureFormat.RGBA32, false, true, (IntPtr)m_TextureId);
+            m_Sink.Fit(Math.Max(VideoWidth, 1), Math.Max(VideoHeight, 1));
         }
     }
 };

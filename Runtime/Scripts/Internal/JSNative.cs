@@ -12,6 +12,20 @@ using UnityEngine;
 [assembly: InternalsVisibleTo("LiveKit.BridgeTests")] 
 namespace LiveKit
 {
+    internal enum GraphicsContext
+    {
+        WebGL = 0,
+        WebGPU = 1
+    }
+
+    internal enum FrameCopy
+    {
+        Failed = -1,
+        None = 0,
+        ToPixels = 1,
+        ToTexture = 2
+    }
+
     internal static class JSNative
     {
         // JSHandle can't be marshalled in a delegate
@@ -162,6 +176,21 @@ namespace LiveKit
         
         [DllImport("__Internal")]
         internal static extern void AttachVideo(JSHandle video, int texId);
+
+        [DllImport("__Internal")]
+        internal static extern GraphicsContext GetGraphicsContext();
+
+        [DllImport("__Internal")]
+        internal static extern int AttachPolledVideo(JSHandle video);
+
+        [DllImport("__Internal")]
+        internal static extern void DetachPolledVideo(int id);
+
+        [DllImport("__Internal")]
+        internal static extern bool BindPolledVideoTexture(int id, IntPtr nativeTexture);
+
+        [DllImport("__Internal")]
+        internal static extern FrameCopy CopyVideoFrame(int id, [Out] byte[] pixels, int width, int height);
 
         internal static T GetStruct<T>(JSHandle ptr)
         {
