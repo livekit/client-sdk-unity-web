@@ -10,6 +10,22 @@ var NativeLib = {
         FunctionInstance: null, // Current instance in a callback ( = this )
         NullPtr: 0,
 
+        PrepareVideo: function (videoPtr) {
+            var video = LKBridge.Data.get(videoPtr);
+            video.style.opacity = 0;
+            video.style.width = 0;
+            video.style.height = 0;
+            setTimeout(function() {
+                video.play();
+            }, 0)
+            video.addEventListener("canplay", (event) => {
+                video.play();
+            });
+
+            document.body.appendChild(video);
+            return video;
+        },
+
         DynCall: function (sig, fnc, args) {
             if (typeof Runtime !== 'undefined' && typeof Runtime.dynCall === 'function') {
                 return Runtime.dynCall(sig, fnc, args);
@@ -299,6 +315,11 @@ var NativeLib = {
     },
 
     // Video Receive
+    GetGraphicsContext: function () {
+        var hasWebGL = typeof GLctx !== 'undefined' && !!GLctx;
+        return hasWebGL ? 0 : 1;
+    },
+
     NewTexture: function () {
         var tex = GLctx.createTexture();
         if (!tex){
@@ -320,18 +341,7 @@ var NativeLib = {
         var tex = GL.textures[texId];
         var lastTime = -1;
 
-        var initialVideo = LKBridge.Data.get(videoPtr);
-        initialVideo.style.opacity = 0;
-        initialVideo.style.width = 0;
-        initialVideo.style.height = 0;
-        setTimeout(function() {
-            initialVideo.play();
-        }, 0)
-        initialVideo.addEventListener("canplay", (event) => {
-            initialVideo.play();
-        });
- 
-        document.body.appendChild(initialVideo);
+        var initialVideo = LKBridge.PrepareVideo(videoPtr);
         var updateVideo = function () {
             var video = LKBridge.Data.get(videoPtr);
             if (video === undefined) {
